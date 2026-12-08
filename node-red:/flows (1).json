@@ -1,0 +1,324 @@
+[
+    {
+        "id": "31a2d03507caf61c",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "fd9b9daee7ed5c19",
+        "type": "serial in",
+        "z": "31a2d03507caf61c",
+        "name": "",
+        "serial": "938be61e3823e839",
+        "x": 290,
+        "y": 640,
+        "wires": [
+            [
+                "1882734066269aa3",
+                "fae43dc6b95acd9a",
+                "0c053adccf648a2a",
+                "92216f5f90a72eaa",
+                "888ac1b8ec0c6fab"
+            ]
+        ]
+    },
+    {
+        "id": "1882734066269aa3",
+        "type": "debug",
+        "z": "31a2d03507caf61c",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 480,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "fae43dc6b95acd9a",
+        "type": "ui_gauge",
+        "z": "31a2d03507caf61c",
+        "name": "",
+        "group": "224db2c8b46bea58",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Current Distance",
+        "label": "cm",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "150",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 510,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "13845bf1bf59e329",
+        "type": "ui_text",
+        "z": "31a2d03507caf61c",
+        "group": "224db2c8b46bea58",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Current Status",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 580,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "0c053adccf648a2a",
+        "type": "function",
+        "z": "31a2d03507caf61c",
+        "name": "function 1",
+        "func": "if (Number(msg.payload) < 35) {\n    msg.payload = \"⚠ TOO CLOSE\";\n} else {\n    msg.payload = \"✅ SAFE\";\n}\n\nreturn msg;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 820,
+        "wires": [
+            [
+                "13845bf1bf59e329"
+            ]
+        ]
+    },
+    {
+        "id": "92216f5f90a72eaa",
+        "type": "function",
+        "z": "31a2d03507caf61c",
+        "name": "Warning Counter",
+        "func": "let distance = Number(msg.payload);\n\nif (!Number.isFinite(distance) || distance <= 0) {\n    return null;\n}\n\nlet wasTooClose = context.get(\"wasTooClose\") || false;\nlet count = context.get(\"warningCount\") || 0;\nlet isTooClose = distance < 35;\n\nif (isTooClose && !wasTooClose) {\n    count++;\n}\n\ncontext.set(\"wasTooClose\", isTooClose);\ncontext.set(\"warningCount\", count);\n\nmsg.payload = count;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 410,
+        "y": 900,
+        "wires": [
+            [
+                "81f1369753113e63"
+            ]
+        ]
+    },
+    {
+        "id": "81f1369753113e63",
+        "type": "ui_text",
+        "z": "31a2d03507caf61c",
+        "group": "224db2c8b46bea58",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Warning Count",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 600,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "888ac1b8ec0c6fab",
+        "type": "function",
+        "z": "31a2d03507caf61c",
+        "name": "Average distance",
+        "func": "let distance = Number(msg.payload);\n\nif (!Number.isFinite(distance) || distance <= 0) {\n    return null;\n}\n\nlet total = context.get(\"total\") || 0;\nlet count = context.get(\"count\") || 0;\n\ntotal += distance;\ncount++;\n\ncontext.set(\"total\", total);\ncontext.set(\"count\", count);\n\nmsg.payload = (total / count).toFixed(2);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 960,
+        "wires": [
+            [
+                "9845dbf52e0ceb6e"
+            ]
+        ]
+    },
+    {
+        "id": "9845dbf52e0ceb6e",
+        "type": "ui_text",
+        "z": "31a2d03507caf61c",
+        "group": "224db2c8b46bea58",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Average Distance",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 610,
+        "y": 1040,
+        "wires": []
+    },
+    {
+        "id": "c19303aab820ce70",
+        "type": "ui_switch",
+        "z": "31a2d03507caf61c",
+        "name": "",
+        "label": "LED Control",
+        "tooltip": "",
+        "group": "224db2c8b46bea58",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "onvalue": true,
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": false,
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 470,
+        "y": 440,
+        "wires": [
+            [
+                "32e513a6b1eb15ac",
+                "a228f2398625aab4"
+            ]
+        ]
+    },
+    {
+        "id": "3b35d97a3b506fe4",
+        "type": "serial out",
+        "z": "31a2d03507caf61c",
+        "name": "",
+        "serial": "938be61e3823e839",
+        "x": 560,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "32e513a6b1eb15ac",
+        "type": "debug",
+        "z": "31a2d03507caf61c",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 420,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "a228f2398625aab4",
+        "type": "function",
+        "z": "31a2d03507caf61c",
+        "name": "LED Commands",
+        "func": "if (msg.payload === true || msg.payload === \"true\") {\n    msg.payload = \"1\";\n} else if (msg.payload === false || msg.payload === \"false\") {\n    msg.payload = \"0\";\n} else {\n    return null;\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 540,
+        "wires": [
+            [
+                "3b35d97a3b506fe4"
+            ]
+        ]
+    },
+    {
+        "id": "938be61e3823e839",
+        "type": "serial-port",
+        "name": "Arduino",
+        "serialport": "/dev/cu.usbmodem1101",
+        "serialbaud": "9600",
+        "databits": 8,
+        "parity": "none",
+        "stopbits": 1,
+        "waitfor": "",
+        "dtr": "none",
+        "rts": "none",
+        "cts": "none",
+        "dsr": "none",
+        "newline": "\\n",
+        "bin": "false",
+        "out": "char",
+        "addchar": "",
+        "responsetimeout": 10000
+    },
+    {
+        "id": "224db2c8b46bea58",
+        "type": "ui_group",
+        "name": "Distance Monitoring",
+        "tab": "734046dc043aa11e",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "734046dc043aa11e",
+        "type": "ui_tab",
+        "name": "Smart Desk Guardian",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "9bdcfc9841147271",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-serialport": "2.1.0",
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

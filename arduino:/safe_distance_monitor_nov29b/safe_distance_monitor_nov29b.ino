@@ -13,32 +13,43 @@ void setup()
 
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
+
+  // The external LED is connected to pin 13
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, LOW);
 }
 
 void loop()
 {
-  // Step 1: Send an ultrasonic pulse
+  // Check for LED commands from Node-RED
+  if (Serial.available() > 0) {
+    char command = Serial.read();
+
+    if (command == '1') {
+      digitalWrite(LED_BUILTIN, HIGH);
+    } else if (command == '0') {
+      digitalWrite(LED_BUILTIN, LOW);
+    }
+  }
+
+  // Send an ultrasonic pulse
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2);
-
   digitalWrite(trigPin, HIGH);
   delayMicroseconds(10);
   digitalWrite(trigPin, LOW);
 
-  // Step 2: Measure how long the echo takes
+  // Wait up to 30 ms for an echo
   duration = pulseIn(echoPin, HIGH, 30000);
 
-if (duration == 0) {
-  delay(200);
-  return;
-}
+  if (duration == 0) {
+    delay(200);
+    return;
+  }
 
-  // Step 3: Convert time into distance (cm)
+  // Calculate and send distance in centimetres
   distance = duration * 0.034 / 2;
-
-  // Step 4: Send distance to Node-RED
   Serial.println(distance);
 
-  // Take a reading every half second
   delay(200);
 }
