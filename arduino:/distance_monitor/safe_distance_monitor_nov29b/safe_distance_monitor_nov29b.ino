@@ -1,9 +1,11 @@
+// Smart Desk Guardian
+// Measures distance and sends it to Node-RED
+
 const int trigPin = 9;
 const int echoPin = 10;
-const int buzzerPin = 8;
 
 long duration;
-int distance;
+float distance;
 
 void setup()
 {
@@ -11,13 +13,11 @@ void setup()
 
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
-  pinMode(buzzerPin, OUTPUT);
 }
 
 void loop()
 {
-  // Measure distance
-
+  // Step 1: Send an ultrasonic pulse
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2);
 
@@ -25,31 +25,15 @@ void loop()
   delayMicroseconds(10);
   digitalWrite(trigPin, LOW);
 
+  // Step 2: Measure how long the echo takes
   duration = pulseIn(echoPin, HIGH);
 
+  // Step 3: Convert time into distance (cm)
   distance = duration * 0.034 / 2;
 
-  // Show distance
+  // Step 4: Send distance to Node-RED
+  Serial.println(distance);
 
-  Serial.print("Distance: ");
-  Serial.print(distance);
-  Serial.println(" cm");
-
-  // Too close to laptop
-
-  if (distance < 35)
-  {
-    Serial.println("WARNING: Move Back Too Close!");
-
-    tone(buzzerPin, 1000);
-    delay(100);
-
-    noTone(buzzerPin);
-    delay(400);
-  }
-  else
-  {
-    noTone(buzzerPin);
-    delay(500);
-  }
+  // Take a reading every half second
+  delay(500);
 }
