@@ -26,7 +26,12 @@ void loop()
   digitalWrite(trigPin, LOW);
 
   // Step 2: Measure how long the echo takes
-  duration = pulseIn(echoPin, HIGH);
+  duration = pulseIn(echoPin, HIGH, 30000);
+
+if (duration == 0) {
+  delay(200);
+  return;
+}
 
   // Step 3: Convert time into distance (cm)
   distance = duration * 0.034 / 2;
@@ -35,5 +40,5 @@ void loop()
   Serial.println(distance);
 
   // Take a reading every half second
-  delay(500);
+  delay(200);
 }
