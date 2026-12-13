@@ -42,4 +42,4 @@ My biggest challenge was getting Arduino and Node-RED to communicate properly. S
 
 I also updated my code to send cleaner distance readings. If I had more time, I would improve the automatic LED response time and add more dashboard features.
 
-I used AI tools to help troubleshoot errors and understand parts of the code.
+I used AI tools (Copilot) to help troubleshoot errors and understand parts of the code.
