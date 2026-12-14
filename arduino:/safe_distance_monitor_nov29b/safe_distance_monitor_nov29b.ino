@@ -1,8 +1,10 @@
 // Smart Desk Guardian
 // Measures distance and sends it to Node-RED
+// Buzzer warns when distance is below 35 cm
 
 const int trigPin = 9;
 const int echoPin = 10;
+const int buzzerPin = 8;
 
 long duration;
 float distance;
@@ -14,9 +16,13 @@ void setup()
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
 
-  // The external LED is connected to pin 13
+  // LED connected to pin 13
   pinMode(LED_BUILTIN, OUTPUT);
   digitalWrite(LED_BUILTIN, LOW);
+
+  // Buzzer connected to pin 8
+  pinMode(buzzerPin, OUTPUT);
+  digitalWrite(buzzerPin, LOW);
 }
 
 void loop()
@@ -27,7 +33,8 @@ void loop()
 
     if (command == '1') {
       digitalWrite(LED_BUILTIN, HIGH);
-    } else if (command == '0') {
+    }
+    else if (command == '0') {
       digitalWrite(LED_BUILTIN, LOW);
     }
   }
@@ -35,6 +42,7 @@ void loop()
   // Send an ultrasonic pulse
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2);
+
   digitalWrite(trigPin, HIGH);
   delayMicroseconds(10);
   digitalWrite(trigPin, LOW);
@@ -43,13 +51,24 @@ void loop()
   duration = pulseIn(echoPin, HIGH, 30000);
 
   if (duration == 0) {
-    delay(200);
+    digitalWrite(buzzerPin, LOW);
+    delay(100);
     return;
   }
 
-  // Calculate and send distance in centimetres
+  // Calculate distance in centimetres
   distance = duration * 0.034 / 2;
+
+  // Send distance to Node-RED
   Serial.println(distance);
 
-  delay(200);
+  // Buzzer warning
+  if (distance < 35) {
+    digitalWrite(buzzerPin, HIGH);
+  }
+  else {
+    digitalWrite(buzzerPin, LOW);
+  }
+
+  delay(100);
 }
